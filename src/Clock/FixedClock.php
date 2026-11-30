@@ -55,11 +55,11 @@ final class FixedClock implements Clock
     #[\Override]
     public function usleep(int $microseconds): void
     {
-        if (false === $naptime = $this->time->modify(sprintf('+%d microseconds', $microseconds))) {
-            throw new \RuntimeException(sprintf('Could not sleep for %dms!', $microseconds));
+        try {
+            $this->time = $this->time->modify(sprintf('+%d microseconds', $microseconds));
+        } catch (\DateMalformedStringException $exception) {
+            throw new \RuntimeException(sprintf('Could not sleep for %dms!', $microseconds), previous: $exception);
         }
-
-        $this->time = $naptime;
     }
 
     /**
